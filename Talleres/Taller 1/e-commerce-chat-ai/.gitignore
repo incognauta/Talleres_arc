@@ -26,3 +26,11 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+tests/
+run_tests.sh
+test_docker.sh
+
+# Local Development
+evidencias/
+TESTING.md
+*.local

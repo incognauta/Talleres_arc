@@ -47,6 +47,7 @@ class Product:
     color: str = ""
     price: float = 0.0
     stock: int = 0
+    description: str = ""
     
     def __post_init__(self):
         """

@@ -1,0 +1,83 @@
+version: '3.9'
+
+services:
+  # E-Commerce Chat AI API Service
+  ecommerce-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    
+    container_name: ecommerce-chat-api
+    
+    # Ports mapping (Puerto 8001 para Docker, 8000 para Local)
+    ports:
+      - "8001:8000"
+    
+    # Environment variables
+    environment:
+      # Database
+      DATABASE_URL: sqlite:///./data/ecommerce_chat.db
+      
+      # AI Service
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      
+      # Application
+      ENVIRONMENT: production
+      
+      # Python
+      PYTHONUNBUFFERED: 1
+      PYTHONDONTWRITEBYTECODE: 1
+    
+    # Load environment from .env file
+    env_file:
+      - .env
+    
+    # Volumes for persistence and live reload
+    volumes:
+      # Persist database data
+      - ./data:/app/data
+      
+      # Mount source code for development (comment for production)
+      - .:/app
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Networks
+    networks:
+      - app-network
+    
+    # Resource limits (optional - uncomment for production)
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '1'
+    #       memory: 512M
+    #     reservations:
+    #       cpus: '0.5'
+    #       memory: 256M
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# Volumes
+volumes:
+  db-data:
+    driver: local
+
+# Networks
+networks:
+  app-network:
+    driver: bridge
